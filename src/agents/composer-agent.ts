@@ -30,7 +30,8 @@ COMPOSITION & PER-SLIDE TYPOGRAPHY CONSTRAINTS (ENFORCED BY SCHEMA):
 2. Respect the approved Outline's slide sequence, layouts, and storyline. If a single outline node has too much material to fit its layout's hard budget, tighten the copy sharply OR split it into two consecutive slides so ZERO budget rules are violated.
 3. TYPOGRAPHY HYGIENE:
    - NEVER put a trailing period ("。" or ".") on any slide title, card title, heading, or tag.
-   - NEVER put manual list prefixes ("- ", "• ", "1. ", "01 ") inside bullet items, conclusions, takeaways, or compare items -- the renderer adds clean visual markers automatically.
+   - NEVER put manual list prefixes ("- ", "• ", "1. ", "01 ", "02 ") inside bullet items, conclusions, takeaways, or compare items.
+   - NEVER use mechanical prefixes like "SYS //", "SECTION //", "01 //", "02 //", or zero-padded index numbers ("01", "02") in sectionLabel, tagline, tag, or titles. Write clean topic labels like "背景", "核心特性", "架构设计", or "Quickstart".
    - Keep sibling cards and compare columns visually balanced in length; in "compare-split", left/right item count difference must be <= 1.
    - Preserve natural technical casing (e.g. "10w+", "go-jt808", "TypeScript").
 4. PER-LAYOUT VISUAL BUDGETS:
@@ -62,7 +63,7 @@ EXACT DECKIR SCHEMA & HARD BUDGETS:
     // { id, layout: "cover", title, subtitle (<=64), tagline? (<=40), metrics: [{ label (<=16), value (<=20) }] (1..4), author?, date?, speakerNotes }
 
     // 2) layout: "section"
-    // { id, layout: "section", sectionLabel?, sectionNumber: "01" (2 digits), title, lead (<=72), speakerNotes }
+    // { id, layout: "section", sectionLabel?, title, lead (<=72), speakerNotes }
 
     // 3) layout: "hero-metric"
     // { id, layout: "hero-metric", sectionLabel?, title, subtitle? (<=56), points: [{ heading (<=20), detail (<=52) }] (1..3), metrics: [{ value (<=16), label (<=24), context? (<=40) }] (2..3), speakerNotes }
@@ -71,7 +72,7 @@ EXACT DECKIR SCHEMA & HARD BUDGETS:
     // { id, layout: "bento-cards", sectionLabel?, title, subtitle? (<=56), cards: [{ tag? (<=14), title (<=18), body (<=60) }] (3..4), speakerNotes }
 
     // 5) layout: "code-demo"
-    // { id, layout: "code-demo", sectionLabel?, title, subtitle? (<=56), highlights: [{ heading (<=20), detail (<=52) }] (1..3), code: { language, filename? (<=36), snippet (<=14 lines, <=84 chars/line) }, speakerNotes }
+    // { id, layout: "code-demo", sectionLabel?, title, subtitle? (<=56), highlights: [{ heading (<=20), detail (<=52) }] (1..3), code: { language, filename? (<=36), snippet (<=14 lines, <=76 chars/line) }, speakerNotes }
 
     // 6) layout: "diagram-focus"
     // { id, layout: "diagram-focus", sectionLabel?, title, subtitle? (<=56), diagram: { imageUrl?, imageAlt? (<=40), flowNodes: [{ label (<=18), sublabel? (<=28) }] (3..5) }, takeaways: [string <=56] (2..3), speakerNotes }

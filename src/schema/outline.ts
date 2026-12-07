@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LAYOUT_TYPES, TEXT_BUDGETS } from "./budgets.js";
+import { LAYOUT_TYPES, TEXT_BUDGETS, hasMechanicalPrefix } from "./budgets.js";
 
 export const LayoutTypeSchema = z.enum(LAYOUT_TYPES);
 
@@ -18,7 +18,15 @@ export const OutlineSlideSchema = z.object({
   index: z.number().int().min(1),
   role: z.string().trim().min(1).max(32),
   layout: LayoutTypeSchema,
-  sectionLabel: z.string().trim().min(1).max(TEXT_BUDGETS.sectionLabelMax).optional(),
+  sectionLabel: z
+    .string()
+    .trim()
+    .min(1)
+    .max(TEXT_BUDGETS.sectionLabelMax)
+    .refine((val) => !hasMechanicalPrefix(val), {
+      message: 'sectionLabel must not use mechanical prefixes like "SYS //", "01 //", or "01"',
+    })
+    .optional(),
   title: z.string().trim().min(1).max(TEXT_BUDGETS.titleMax),
   keyPoints: z
     .array(z.string().trim().min(1).max(TEXT_BUDGETS.outlineKeyPointMax))

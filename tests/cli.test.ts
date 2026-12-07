@@ -87,7 +87,7 @@ const stubOutline: Outline = {
       index: 2,
       role: "features",
       layout: "bento-cards",
-      sectionLabel: "01 // CORE",
+      sectionLabel: "CORE",
       title: "核心能力",
       keyPoints: ["降噪", "校验", "原生渲染"],
       sourceRefs: ["readme:md2ppt"],
@@ -96,7 +96,7 @@ const stubOutline: Outline = {
       index: 3,
       role: "cta",
       layout: "takeaway-cta",
-      sectionLabel: "02 // CTA",
+      sectionLabel: "CTA",
       title: "立即试用",
       keyPoints: ["离线跑通 mock-deck"],
       sourceRefs: ["repoMeta:htmlUrl"],
@@ -189,6 +189,36 @@ describe("md2ppt CLI", () => {
 
     expect(existsSync(outFile)).toBe(true);
     expect(logs.some((l) => l.includes("Detected Outline JSON"))).toBe(true);
+  });
+
+  it("creates a unique version+timestamp subdirectory under baseOutputDir on each default run", async () => {
+    const baseDir = createTempDir();
+    const fixedTime = new Date(2026, 11, 7, 15, 55, 30, 123);
+    const logs1: string[] = [];
+    const logs2: string[] = [];
+
+    const program1 = createProgram({
+      baseOutputDir: baseDir,
+      now: () => fixedTime,
+      log: (msg) => logs1.push(msg),
+      warn: (msg) => logs1.push(msg),
+    });
+    await program1.parseAsync(["node", "md2ppt", "render", "--input", mockDeckPath]);
+
+    const firstExpectedDir = path.join(baseDir, "v0.1.0-20261207-155530");
+    expect(existsSync(path.join(firstExpectedDir, "md2ppt.pptx"))).toBe(true);
+
+    // Second invocation within the same second still gets its own distinct subdirectory
+    const program2 = createProgram({
+      baseOutputDir: baseDir,
+      now: () => fixedTime,
+      log: (msg) => logs2.push(msg),
+      warn: (msg) => logs2.push(msg),
+    });
+    await program2.parseAsync(["node", "md2ppt", "render", "--input", mockDeckPath]);
+
+    const secondExpectedDir = path.join(baseDir, "v0.1.0-20261207-155530-123");
+    expect(existsSync(path.join(secondExpectedDir, "md2ppt.pptx"))).toBe(true);
   });
 
   it("fails cleanly with clear error when OPENAI_API_KEY is missing on generate", async () => {

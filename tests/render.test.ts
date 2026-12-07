@@ -119,8 +119,14 @@ describe("PPTX deterministic sci-fi renderer", () => {
     expect(slide5Xml).toContain("9ECE6A");
     expect(slide5Xml).toContain("E0AF68");
 
+    const slide2Xml = (await zip.file("ppt/slides/slide2.xml")?.async("string")) ?? "";
+    expect(slide2Xml).not.toContain("SYS //");
+    expect(slide2Xml).not.toContain("02 / 08");
+    expect(slide2Xml).toContain("2 / 8");
+
     const slide6Xml = (await zip.file("ppt/slides/slide6.xml")?.async("string")) ?? "";
-    expect(slide6Xml).toContain("VECTOR ARCHITECTURE");
+    expect(slide6Xml).not.toContain("VECTOR ARCHITECTURE");
+    expect(slide6Xml).not.toContain("SYS //");
     expect(slide6Xml).toContain("Outline Agent");
     expect(slide6Xml).toContain("rightArrow");
 
@@ -150,7 +156,7 @@ describe("PPTX deterministic sci-fi renderer", () => {
     const zip = await JSZip.loadAsync(buffer);
     const slide6Xml = (await zip.file("ppt/slides/slide6.xml")?.async("string")) ?? "";
     expect(warnings.length).toBeGreaterThan(0);
-    expect(slide6Xml).toContain("VECTOR ARCHITECTURE");
+    expect(slide6Xml).toContain("rightArrow");
     expect(slide6Xml).toContain("Sci-Fi Render");
   });
 });

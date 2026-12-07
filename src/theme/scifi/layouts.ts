@@ -41,29 +41,30 @@ function renderCoverSlide(slide: PptxSlide, data: CoverSlide, ctx: SlideRenderCo
   const x = SCIFI_CANVAS.marginX;
   const contentW = SCIFI_CANVAS.contentWidth;
 
-  // Clean left-accented tagline strip (no oversized empty capsule, no watermark box)
-  const tagline = formatHudLabel(data.tagline ?? "SYS // OPEN SOURCE TECHNICAL BRIEFING");
-  slide.addShape("rect", {
-    x,
-    y: 1.05,
-    w: 0.06,
-    h: 0.3,
-    fill: { color: SCIFI_COLORS.cyan },
-    line: { type: "none" },
-  });
-  slide.addText(tagline, {
-    x: x + 0.18,
-    y: 1.02,
-    w: contentW - 0.18,
-    h: 0.36,
-    fontFace: fonts.mono,
-    fontSize: 11,
-    bold: true,
-    color: SCIFI_COLORS.cyan,
-    valign: "middle",
-    charSpacing: 0.8,
-    margin: 0,
-  });
+  // Clean left-accented tagline strip (only rendered when tagline is present; no SYS // boilerplate)
+  if (data.tagline) {
+    slide.addShape("rect", {
+      x,
+      y: 1.05,
+      w: 0.06,
+      h: 0.3,
+      fill: { color: SCIFI_COLORS.cyan },
+      line: { type: "none" },
+    });
+    slide.addText(formatHudLabel(data.tagline), {
+      x: x + 0.18,
+      y: 1.02,
+      w: contentW - 0.18,
+      h: 0.36,
+      fontFace: fonts.mono,
+      fontSize: 11,
+      bold: true,
+      color: SCIFI_COLORS.cyan,
+      valign: "middle",
+      charSpacing: 0.8,
+      margin: 0,
+    });
+  }
 
   // Main Title spanning full safe content grid with adaptive single-line sizing
   const coverTitleSize = fitFontSize(data.title, contentW, 38, 28, 1);
@@ -219,51 +220,38 @@ function renderSectionSlide(slide: PptxSlide, data: SectionSlide, ctx: SlideRend
     topAccent: true,
   });
 
-  // Giant section number
-  slide.addText(data.sectionNumber, {
-    x: x + 0.3,
-    y: 2.15,
-    w: 2.95,
-    h: 2.8,
-    fontFace: fonts.mono,
-    fontSize: 92,
-    bold: true,
-    color: SCIFI_COLORS.cyan,
-    align: "center",
-    valign: "middle",
-    margin: 0,
-  });
-
-  // Vertical neon divider
+  // Clean vertical neon accent rail (no 01/02 giant chapter number)
   slide.addShape("rect", {
-    x: x + 3.45,
-    y: 2.15,
-    w: 0.055,
-    h: 3.05,
+    x: x + 0.72,
+    y: 2.25,
+    w: 0.07,
+    h: 2.85,
     fill: { color: SCIFI_COLORS.purple },
     line: { type: "none" },
   });
 
-  const textX = x + 3.85;
-  const textW = contentW - 4.25;
+  const textX = x + 1.15;
+  const textW = contentW - 1.75;
 
-  slide.addText(formatHudLabel(data.sectionLabel ?? `SECTION // ${data.sectionNumber}`), {
-    x: textX,
-    y: 2.18,
-    w: textW,
-    h: 0.34,
-    fontFace: fonts.mono,
-    fontSize: 11,
-    bold: true,
-    color: SCIFI_COLORS.purpleSoft,
-    charSpacing: 1.2,
-    margin: 0,
-  });
+  if (data.sectionLabel) {
+    slide.addText(formatHudLabel(data.sectionLabel), {
+      x: textX,
+      y: 2.24,
+      w: textW,
+      h: 0.34,
+      fontFace: fonts.mono,
+      fontSize: 11.5,
+      bold: true,
+      color: SCIFI_COLORS.cyan,
+      charSpacing: 1.1,
+      margin: 0,
+    });
+  }
 
-  const secTitleSize = fitFontSize(data.title, textW, 33, 24, 1);
+  const secTitleSize = fitFontSize(data.title, textW, 36, 26, 1);
   slide.addText(data.title, {
     x: textX,
-    y: 2.62,
+    y: data.sectionLabel ? 2.68 : 2.48,
     w: textW,
     h: 1.15,
     fontFace: fonts.heading,
@@ -274,12 +262,12 @@ function renderSectionSlide(slide: PptxSlide, data: SectionSlide, ctx: SlideRend
     margin: 0,
   });
 
-  const leadSize = fitFontSize(data.lead, textW, 16, 13.5, 2);
+  const leadSize = fitFontSize(data.lead, textW, 16.5, 13.5, 2);
   slide.addText(data.lead, {
     x: textX,
-    y: 3.92,
+    y: data.sectionLabel ? 3.96 : 3.82,
     w: textW,
-    h: 1.3,
+    h: 1.25,
     fontFace: fonts.body,
     fontSize: leadSize,
     color: SCIFI_COLORS.textSecondary,
@@ -319,24 +307,11 @@ function renderHeroMetricSlide(
       leftAccent: true,
     });
 
-    slide.addText(String(idx + 1).padStart(2, "0"), {
-      x: leftX + 0.22,
-      y: py + 0.16,
-      w: 0.52,
-      h: 0.36,
-      fontFace: fonts.mono,
-      fontSize: 13,
-      bold: true,
-      color: SCIFI_COLORS.cyan,
-      valign: "middle",
-      margin: 0,
-    });
-
-    const headingSize = fitFontSize(pt.heading, leftW - 1.04, 15.5, 13, 1);
+    const headingSize = fitFontSize(pt.heading, leftW - 0.56, 15.5, 13, 1);
     slide.addText(pt.heading, {
-      x: leftX + 0.8,
+      x: leftX + 0.28,
       y: py + 0.16,
-      w: leftW - 1.04,
+      w: leftW - 0.56,
       h: 0.36,
       fontFace: fonts.heading,
       fontSize: headingSize,
@@ -346,11 +321,11 @@ function renderHeroMetricSlide(
       margin: 0,
     });
 
-    const detailSize = fitFontSize(pt.detail, leftW - 1.04, 13, 11, 2);
+    const detailSize = fitFontSize(pt.detail, leftW - 0.56, 13, 11, 2);
     slide.addText(pt.detail, {
-      x: leftX + 0.8,
+      x: leftX + 0.28,
       y: py + 0.58,
-      w: leftW - 1.04,
+      w: leftW - 0.56,
       h: pointH - 0.72,
       fontFace: fonts.body,
       fontSize: detailSize,
@@ -446,7 +421,7 @@ function renderBentoCardsSlide(
     data.cards.forEach((card, idx) => {
       const cx = SCIFI_CANVAS.marginX + idx * (cardW + gap);
       const accent = idx % 2 === 0 ? SCIFI_COLORS.cyan : SCIFI_COLORS.purple;
-      drawBentoCard(slide, card, idx, { x: cx, y: topY, w: cardW, h: cardH }, accent, fonts, 4);
+      drawBentoCard(slide, card, { x: cx, y: topY, w: cardW, h: cardH }, accent, fonts, 4);
     });
     return;
   }
@@ -463,14 +438,13 @@ function renderBentoCardsSlide(
     const cx = SCIFI_CANVAS.marginX + col * (cardW + gapX);
     const cy = topY + row * (cardH + gapY);
     const accent = (col + row) % 2 === 0 ? SCIFI_COLORS.cyan : SCIFI_COLORS.purple;
-    drawBentoCard(slide, card, idx, { x: cx, y: cy, w: cardW, h: cardH }, accent, fonts, 3);
+    drawBentoCard(slide, card, { x: cx, y: cy, w: cardW, h: cardH }, accent, fonts, 3);
   });
 }
 
 function drawBentoCard(
   slide: PptxSlide,
   card: BentoCardsSlide["cards"][number],
-  idx: number,
   box: { x: number; y: number; w: number; h: number },
   accent: string,
   fonts: SciFiFonts,
@@ -484,24 +458,28 @@ function drawBentoCard(
     topAccent: true,
   });
 
-  const tagLabel = `${String(idx + 1).padStart(2, "0")}${card.tag ? ` // ${formatHudLabel(card.tag)}` : ""}`;
-  slide.addText(tagLabel, {
-    x: box.x + 0.24,
-    y: box.y + 0.2,
-    w: box.w - 0.48,
-    h: 0.28,
-    fontFace: fonts.mono,
-    fontSize: 10,
-    bold: true,
-    color: accent === SCIFI_COLORS.cyan ? SCIFI_COLORS.cyan : SCIFI_COLORS.purpleSoft,
-    charSpacing: 1,
-    margin: 0,
-  });
+  const hasTag = Boolean(card.tag);
+  if (card.tag) {
+    slide.addText(formatHudLabel(card.tag), {
+      x: box.x + 0.24,
+      y: box.y + 0.2,
+      w: box.w - 0.48,
+      h: 0.28,
+      fontFace: fonts.mono,
+      fontSize: 10,
+      bold: true,
+      color: accent === SCIFI_COLORS.cyan ? SCIFI_COLORS.cyan : SCIFI_COLORS.purpleSoft,
+      charSpacing: 1,
+      margin: 0,
+    });
+  }
 
+  const titleY = hasTag ? box.y + 0.54 : box.y + 0.28;
+  const bodyY = hasTag ? box.y + 1.04 : box.y + 0.82;
   const cardTitleSize = fitFontSize(card.title, box.w - 0.48, 17.5, 14, 1);
   slide.addText(card.title, {
     x: box.x + 0.24,
-    y: box.y + 0.56,
+    y: titleY,
     w: box.w - 0.48,
     h: 0.42,
     fontFace: fonts.heading,
@@ -515,9 +493,9 @@ function drawBentoCard(
   const bodySize = fitFontSize(card.body, box.w - 0.48, 13.5, 11.5, maxBodyLines);
   slide.addText(card.body, {
     x: box.x + 0.24,
-    y: box.y + 1.06,
+    y: bodyY,
     w: box.w - 0.48,
-    h: box.h - 1.24,
+    h: box.h - (bodyY - box.y) - 0.18,
     fontFace: fonts.body,
     fontSize: bodySize,
     color: SCIFI_COLORS.textBody,
@@ -557,12 +535,11 @@ async function renderCodeDemoSlide(
       leftAccent: true,
     });
 
-    const headingText = `${String(idx + 1).padStart(2, "0")}  ${item.heading}`;
-    const headingSize = fitFontSize(headingText, leftW - 0.36, 14, 12, 1);
-    slide.addText(headingText, {
-      x: leftX + 0.2,
+    const headingSize = fitFontSize(item.heading, leftW - 0.4, 14.5, 12, 1);
+    slide.addText(item.heading, {
+      x: leftX + 0.24,
       y: cy + 0.14,
-      w: leftW - 0.36,
+      w: leftW - 0.4,
       h: 0.34,
       fontFace: fonts.heading,
       fontSize: headingSize,
@@ -572,11 +549,11 @@ async function renderCodeDemoSlide(
       margin: 0,
     });
 
-    const detailSize = fitFontSize(item.detail, leftW - 0.36, 12, 10.5, 3);
+    const detailSize = fitFontSize(item.detail, leftW - 0.4, 12, 10.5, 3);
     slide.addText(item.detail, {
-      x: leftX + 0.2,
+      x: leftX + 0.24,
       y: cy + 0.52,
-      w: leftW - 0.36,
+      w: leftW - 0.4,
       h: cardH - 0.64,
       fontFace: fonts.body,
       fontSize: detailSize,
@@ -958,24 +935,24 @@ function renderTakeawayCtaSlide(
       leftAccent: true,
     });
 
-    slide.addText(String(idx + 1).padStart(2, "0"), {
+    slide.addText("◆", {
       x: leftX + 0.22,
       y: iy,
-      w: 0.55,
+      w: 0.34,
       h: itemH,
       fontFace: fonts.mono,
-      fontSize: 16,
+      fontSize: 13,
       bold: true,
       color: SCIFI_COLORS.cyan,
       valign: "middle",
       margin: 0,
     });
 
-    const itemSize = fitFontSize(conclusion, leftW - 1.06, 14, 12, 2);
+    const itemSize = fitFontSize(conclusion, leftW - 0.84, 14, 12, 2);
     slide.addText(conclusion, {
-      x: leftX + 0.84,
+      x: leftX + 0.62,
       y: iy + 0.08,
-      w: leftW - 1.06,
+      w: leftW - 0.84,
       h: itemH - 0.16,
       fontFace: fonts.body,
       fontSize: itemSize,
@@ -1001,7 +978,7 @@ function renderTakeawayCtaSlide(
     topAccent: true,
   });
 
-  slide.addText("GITHUB REPOSITORY // TRY IT NOW", {
+  slide.addText("GITHUB REPOSITORY", {
     x: rightX + 0.26,
     y: topY + 0.22,
     w: rightW - 0.52,
@@ -1083,21 +1060,21 @@ function renderTakeawayCtaSlide(
   const tagsY = topY + mainH + 0.28;
   const tagsH = SCIFI_CANVAS.contentBottom - tagsY;
 
-  slide.addText("USE CASES //", {
+  slide.addText(ctx.meta.language === "zh" ? "适用场景" : "USE CASES", {
     x: SCIFI_CANVAS.marginX,
     y: tagsY,
-    w: 1.5,
+    w: 1.35,
     h: tagsH,
-    fontFace: fonts.mono,
-    fontSize: 10.5,
+    fontFace: fonts.heading,
+    fontSize: 11.5,
     bold: true,
     color: SCIFI_COLORS.textMuted,
     valign: "middle",
     margin: 0,
   });
 
-  const tagsStartX = SCIFI_CANVAS.marginX + 1.58;
-  const tagsAvailW = SCIFI_CANVAS.contentWidth - 1.58;
+  const tagsStartX = SCIFI_CANVAS.marginX + 1.45;
+  const tagsAvailW = SCIFI_CANVAS.contentWidth - 1.45;
   const tagGap = 0.2;
   const tagCount = data.useCaseTags.length;
   const tagW = (tagsAvailW - tagGap * (tagCount - 1)) / tagCount;
@@ -1182,7 +1159,6 @@ export async function renderSciFiSlide(
     drawSlideFooter(slide, {
       slideIndex: ctx.slideIndex,
       totalSlides: ctx.totalSlides,
-      repoFullName: ctx.meta.repoFullName,
       fonts: ctx.fonts,
     });
   }

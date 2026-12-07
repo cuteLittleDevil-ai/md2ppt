@@ -41,7 +41,7 @@ CORE NARRATIVE FUSION RULES:
    - "diagram-focus": System architecture / workflow diagram
    - "compare-split": Tradeoffs / before-vs-after / pros-vs-cons
    - "takeaway-cta": Practical conclusions + GitHub CTA card
-6. Typography hygiene: slide titles must fit cleanly on ONE line (<= ${TEXT_BUDGETS.slideTitleVisualMax} visual CJK chars) and NEVER end with a period ("。" or "."). Never fabricate outdated dates -- use the provided date hint or omit it.
+6. Typography hygiene: slide titles must fit cleanly on ONE line (<= ${TEXT_BUDGETS.slideTitleVisualMax} visual CJK chars) and NEVER end with a period ("。" or "."). NEVER use mechanical prefixes like "SYS //", "SECTION //", "01 //", "02 //", or leading-zero numbers ("01", "02") in sectionLabel or titles -- write clean topic labels such as "核心特性" or "Architecture". Never fabricate outdated dates -- use the provided date hint or omit it.
 
 STRICT OUTPUT SCHEMA & TEXT BUDGETS (return ONLY a single valid JSON object):
 {
@@ -67,7 +67,7 @@ STRICT OUTPUT SCHEMA & TEXT BUDGETS (return ONLY a single valid JSON object):
       "index": 1,
       "role": "cover | section | problem | features | quickstart | architecture | compare | takeaway",
       "layout": "cover",
-      "sectionLabel": "optional short label like 01 // OVERVIEW (<= ${TEXT_BUDGETS.sectionLabelMax} chars)",
+      "sectionLabel": "optional clean topic label like 背景 or Architecture (<= 18 visual chars, NO '01 //' or 'SYS //')",
       "title": "Slide title (<= ${TEXT_BUDGETS.titleMax} chars)",
       "keyPoints": ["1-6 concise bullets, each <= ${TEXT_BUDGETS.outlineKeyPointMax} chars"],
       "sourceRefs": ["userNotes:heading", "readme:heading", "repoMeta:stars"]

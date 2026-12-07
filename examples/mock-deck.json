@@ -17,7 +17,7 @@
       "layout": "cover",
       "title": "md2ppt：开源项目演讲引擎",
       "subtitle": "融合个人 Markdown 提纲与 GitHub 事实，确定性生成科幻风原生 PPTX",
-      "tagline": "SYS // OPEN SOURCE TECH TALK ENGINE",
+      "tagline": "OPEN SOURCE TECH TALK ENGINE",
       "metrics": [
         { "label": "STARS", "value": "2.4k" },
         { "label": "LANGUAGE", "value": "TypeScript" },
@@ -31,8 +31,7 @@
     {
       "id": "slide-02",
       "layout": "section",
-      "sectionLabel": "01 // PROBLEM",
-      "sectionNumber": "01",
+      "sectionLabel": "PROBLEM",
       "title": "为什么技术分享总卡在排版上",
       "lead": "思路已经在 Markdown 里了，却还要花三小时从 README 搬运代码和对齐文本框。",
       "speakerNotes": "进入第一部分：我们先回顾开发者准备开源项目分享时的真实痛点，为什么直接把 README 丢给大模型生成 PPT 往往不可用。"
@@ -40,7 +39,7 @@
     {
       "id": "slide-03",
       "layout": "hero-metric",
-      "sectionLabel": "01 // PROBLEM",
+      "sectionLabel": "PROBLEM",
       "title": "传统做 PPT 的三大效率瓶颈",
       "subtitle": "叙事分散、样式失控与代码截图不可编辑",
       "points": [
@@ -79,7 +78,7 @@
     {
       "id": "slide-04",
       "layout": "bento-cards",
-      "sectionLabel": "02 // CAPABILITIES",
+      "sectionLabel": "CAPABILITIES",
       "title": "四大核心能力矩阵",
       "subtitle": "把 AI 的总结力与代码的确定性各安其位",
       "cards": [
@@ -109,7 +108,7 @@
     {
       "id": "slide-05",
       "layout": "code-demo",
-      "sectionLabel": "03 // QUICKSTART",
+      "sectionLabel": "QUICKSTART",
       "title": "一条命令完成融合与渲染",
       "subtitle": "支持一键直出，也支持先调大纲再出片",
       "highlights": [
@@ -136,7 +135,7 @@
     {
       "id": "slide-06",
       "layout": "diagram-focus",
-      "sectionLabel": "04 // ARCHITECTURE",
+      "sectionLabel": "ARCHITECTURE",
       "title": "四阶段确定性流水线架构",
       "subtitle": "结构化中间层 DeckIR 隔离模型不确定性与排版渲染",
       "diagram": {
@@ -157,7 +156,7 @@
     {
       "id": "slide-07",
       "layout": "compare-split",
-      "sectionLabel": "05 // TRADEOFFS",
+      "sectionLabel": "TRADEOFFS",
       "title": "确定性引擎 vs 自由生成方案",
       "subtitle": "用适度约束换取稳定可交付的演示品质",
       "left": {
@@ -185,7 +184,7 @@
     {
       "id": "slide-08",
       "layout": "takeaway-cta",
-      "sectionLabel": "06 // TAKEAWAY",
+      "sectionLabel": "TAKEAWAY",
       "title": "立刻把你的下一份提纲变成演示",
       "conclusions": [
         "把时间留在打磨观点和 Demo 上，让 CLI 接管搬运与排版。",

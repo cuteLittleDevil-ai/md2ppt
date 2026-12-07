@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { TEXT_BUDGETS, hasManualListPrefix, hasTrailingPeriod, visualLength } from "./budgets.js";
+import {
+  TEXT_BUDGETS,
+  hasManualListPrefix,
+  hasMechanicalPrefix,
+  hasTrailingPeriod,
+  visualLength,
+} from "./budgets.js";
 
 function visualString(opts: {
   maxChars: number;
@@ -7,6 +13,7 @@ function visualString(opts: {
   minChars?: number;
   forbidTrailingPeriod?: boolean;
   forbidListPrefix?: boolean;
+  forbidMechanicalPrefix?: boolean;
   label: string;
 }) {
   return z
@@ -34,12 +41,26 @@ function visualString(opts: {
           message: `${opts.label} must not include manual bullet or numbering prefixes (the renderer adds markers automatically)`,
         });
       }
+      if (opts.forbidMechanicalPrefix && hasMechanicalPrefix(val)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `${opts.label} must not use mechanical prefixes like "SYS //", "01 //", or leading zero numbers ("01", "02")`,
+        });
+      }
     });
 }
 
+const CleanSectionLabel = visualString({
+  maxChars: TEXT_BUDGETS.sectionLabelMax,
+  maxVisual: 18,
+  forbidTrailingPeriod: true,
+  forbidMechanicalPrefix: true,
+  label: "sectionLabel",
+});
+
 const SlideCommonFields = {
   id: z.string().trim().min(1).max(32),
-  sectionLabel: z.string().trim().min(1).max(TEXT_BUDGETS.sectionLabelMax).optional(),
+  sectionLabel: CleanSectionLabel.optional(),
   speakerNotes: z
     .string()
     .trim()
@@ -51,6 +72,7 @@ const StandardSlideTitle = visualString({
   maxChars: TEXT_BUDGETS.titleMax,
   maxVisual: TEXT_BUDGETS.slideTitleVisualMax,
   forbidTrailingPeriod: true,
+  forbidMechanicalPrefix: true,
   label: "Slide title",
 });
 
@@ -92,6 +114,7 @@ export const CoverSlideSchema = z.object({
   tagline: visualString({
     maxChars: TEXT_BUDGETS.taglineMax,
     maxVisual: TEXT_BUDGETS.taglineVisualMax,
+    forbidMechanicalPrefix: true,
     label: "Cover tagline",
   }).optional(),
 });
@@ -100,10 +123,7 @@ export const SectionSlideSchema = z.object({
   ...SlideCommonFields,
   layout: z.literal("section"),
   title: StandardSlideTitle,
-  sectionNumber: z
-    .string()
-    .trim()
-    .regex(/^\d{2}$/, 'sectionNumber must be two digits, e.g. "02"'),
+  sectionNumber: z.string().trim().max(4).optional(),
   lead: visualString({
     maxChars: TEXT_BUDGETS.sectionLeadMax,
     maxVisual: TEXT_BUDGETS.sectionLeadVisualMax,
@@ -175,7 +195,13 @@ export const HeroMetricSlideSchema = z.object({
 });
 
 export const BentoCardSchema = z.object({
-  tag: z.string().trim().min(1).max(TEXT_BUDGETS.bentoCardTagMax).optional(),
+  tag: visualString({
+    maxChars: TEXT_BUDGETS.bentoCardTagMax,
+    maxVisual: 12,
+    forbidTrailingPeriod: true,
+    forbidMechanicalPrefix: true,
+    label: "Bento card tag",
+  }).optional(),
   title: visualString({
     maxChars: TEXT_BUDGETS.bentoCardTitleMax,
     maxVisual: TEXT_BUDGETS.bentoCardTitleVisualMax,

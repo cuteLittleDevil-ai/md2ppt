@@ -182,13 +182,10 @@ export function drawSlideFooter(
   opts: {
     slideIndex: number;
     totalSlides: number;
-    repoFullName: string;
     fonts: SciFiFonts;
   },
 ): void {
-  const { slideIndex, totalSlides, repoFullName, fonts } = opts;
-  const current = String(slideIndex + 1).padStart(2, "0");
-  const total = String(totalSlides).padStart(2, "0");
+  const { slideIndex, totalSlides, fonts } = opts;
 
   slide.addShape("rect", {
     x: SCIFI_CANVAS.marginX,
@@ -199,18 +196,7 @@ export function drawSlideFooter(
     line: { type: "none" },
   });
 
-  slide.addText(`SYS // ${repoFullName.toUpperCase()}`, {
-    x: SCIFI_CANVAS.marginX,
-    y: SCIFI_CANVAS.footerY,
-    w: 6.5,
-    h: 0.28,
-    fontFace: fonts.mono,
-    fontSize: 9.5,
-    color: SCIFI_COLORS.textMuted,
-    margin: 0,
-  });
-
-  slide.addText(`${current} / ${total}`, {
+  slide.addText(`${slideIndex + 1} / ${totalSlides}`, {
     x: SCIFI_CANVAS.width - SCIFI_CANVAS.marginX - 1.8,
     y: SCIFI_CANVAS.footerY,
     w: 1.8,

@@ -32,7 +32,16 @@ export function hasTrailingPeriod(text: string): boolean {
 }
 
 export function hasManualListPrefix(text: string): boolean {
-  return /^(?:[-*•▪▸◆✓✕]\s+|\d{1,2}[.)、]\s*)/.test(text.trim());
+  return /^(?:[-*•▪▸◆✓✕]\s+|\d{1,2}[.)、]\s*|0\d\s+)/.test(text.trim());
+}
+
+export function hasMechanicalPrefix(text: string): boolean {
+  const trimmed = text.trim();
+  return (
+    /^(?:SYS|SECTION|MD2PPT|MODULE|NODE|STEP)\s*\/\//i.test(trimmed) ||
+    /^\d{1,2}\s*\/\/\s*/.test(trimmed) ||
+    /^\d{2}(?:\s+|$)/.test(trimmed)
+  );
 }
 
 export const TEXT_BUDGETS = {
@@ -120,19 +129,19 @@ export const TEXT_BUDGETS = {
 
 export const SLIDE_TYPOGRAPHY_RULES: Record<LayoutType, string> = {
   cover:
-    "Single-line title <= 22 visual chars (no trailing period), 1-line subtitle <= 44 visual chars, 1-4 concise metric pills (value <= 10 visual chars).",
+    "Single-line title <= 22 visual chars (no trailing period), 1-line subtitle <= 44 visual chars, optional clean tagline (no SYS // or numeric prefix), 1-4 concise metric pills (value <= 10 visual chars).",
   section:
-    "2-digit sectionNumber, single-line title <= 24 visual chars (no period), 1-2 line transition lead <= 48 visual chars.",
+    "Clean single-line chapter title <= 24 visual chars (no period, no 01/02 number prefix), optional clean sectionLabel (e.g. '核心架构', no '01 //'), 1-2 line transition lead <= 48 visual chars.",
   "hero-metric":
-    "1-3 left points (heading <= 14 visual chars, detail <= 44 visual chars, <= 2 lines) paired with 2-3 right KPI cards (value <= 10 visual chars, label <= 16 visual chars).",
+    "1-3 left points (heading <= 14 visual chars, detail <= 44 visual chars, <= 2 lines, no 01/02 prefixes) paired with 2-3 right KPI cards (value <= 10 visual chars, label <= 16 visual chars).",
   "bento-cards":
-    "3 or 4 balanced cards; each title <= 14 visual chars (no period) and body <= 48 visual chars (<= 3 lines); keep sibling card lengths visually even.",
+    "3 or 4 balanced cards; optional short tag without numeric prefix, each title <= 14 visual chars (no period) and body <= 48 visual chars (<= 3 lines); keep sibling card lengths visually even.",
   "code-demo":
-    "1-3 left highlights (detail <= 42 visual chars) + 8-12 lines of crisp code (hard max 14 lines, every line <= 76 chars so zero horizontal wrapping occurs).",
+    "1-3 left highlights (detail <= 42 visual chars, no 01/02 prefixes) + 8-12 lines of crisp code (hard max 14 lines, every line <= 76 chars so zero horizontal wrapping occurs).",
   "diagram-focus":
-    "3-5 flowNodes (label <= 14 visual chars, sublabel <= 24 visual chars) + 2-3 bottom takeaways (each <= 36 visual chars, <= 2 lines).",
+    "3-5 flowNodes (label <= 14 visual chars, sublabel <= 24 visual chars, no 01/02 prefixes) + 2-3 bottom takeaways (each <= 36 visual chars, <= 2 lines).",
   "compare-split":
-    "Left & right columns must stay visually balanced (item count difference <= 1, 1-4 items each, every item <= 34 visual chars, no manual bullet prefixes).",
+    "Left & right columns must stay visually balanced (item count difference <= 1, 1-4 items each, every item <= 34 visual chars, no manual bullet or numeric prefixes).",
   "takeaway-cta":
     "1-3 conclusions (each <= 40 visual chars, no manual numbering) + concise GitHub repoCard + 2-5 short useCaseTags (each <= 10 visual chars).",
 };

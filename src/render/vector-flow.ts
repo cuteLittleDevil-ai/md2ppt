@@ -42,21 +42,8 @@ export function drawVectorFlowDiagram(
   const arrowGap = count === 5 ? 0.36 : 0.48;
   const innerW = bounds.w - padX * 2;
   const nodeW = (innerW - arrowGap * (count - 1)) / count;
-  const nodeH = Math.min(2.15, bounds.h - 0.85);
-  const nodeY = bounds.y + (bounds.h - nodeH) / 2 + 0.08;
-
-  // Header telemetry inside diagram viewport
-  slide.addText("VECTOR ARCHITECTURE // AUTO-GENERATED FLOW", {
-    x: bounds.x + 0.24,
-    y: bounds.y + 0.14,
-    w: 5.5,
-    h: 0.24,
-    fontFace: fonts.mono,
-    fontSize: 9,
-    color: SCIFI_COLORS.textMuted,
-    charSpacing: 1.2,
-    margin: 0,
-  });
+  const nodeH = Math.min(2.15, bounds.h - 0.72);
+  const nodeY = bounds.y + (bounds.h - nodeH) / 2;
 
   safeNodes.forEach((node, idx) => {
     const nodeX = bounds.x + padX + idx * (nodeW + arrowGap);
@@ -73,27 +60,14 @@ export function drawVectorFlowDiagram(
       topAccent: true,
     });
 
-    // Step badge
-    slide.addText(String(idx + 1).padStart(2, "0"), {
-      x: nodeX + 0.16,
-      y: nodeY + 0.18,
-      w: 0.6,
-      h: 0.3,
-      fontFace: fonts.mono,
-      fontSize: 12,
-      bold: true,
-      color: accent === SCIFI_COLORS.cyan ? SCIFI_COLORS.cyan : SCIFI_COLORS.purpleSoft,
-      margin: 0,
-    });
-
-    // Node label
+    // Node label (clean, no 01/02 numeric badge)
     slide.addText(node.label, {
-      x: nodeX + 0.16,
-      y: nodeY + 0.52,
-      w: nodeW - 0.32,
-      h: 0.65,
+      x: nodeX + 0.18,
+      y: node.sublabel ? nodeY + 0.34 : nodeY + 0.2,
+      w: nodeW - 0.36,
+      h: node.sublabel ? 0.62 : nodeH - 0.4,
       fontFace: fonts.heading,
-      fontSize: count === 5 ? 13.5 : 15,
+      fontSize: count === 5 ? 14 : 15.5,
       bold: true,
       color: SCIFI_COLORS.textPrimary,
       valign: "middle",
@@ -102,13 +76,14 @@ export function drawVectorFlowDiagram(
 
     if (node.sublabel) {
       slide.addText(node.sublabel, {
-        x: nodeX + 0.16,
-        y: nodeY + 1.2,
-        w: nodeW - 0.32,
-        h: nodeH - 1.32,
+        x: nodeX + 0.18,
+        y: nodeY + 1.04,
+        w: nodeW - 0.36,
+        h: nodeH - 1.2,
         fontFace: fonts.body,
         fontSize: count === 5 ? 10.5 : 11.5,
         color: SCIFI_COLORS.textSecondary,
+        lineSpacingMultiple: 1.2,
         valign: "top",
         margin: 0,
       });

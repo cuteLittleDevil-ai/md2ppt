@@ -44,7 +44,7 @@ function createValidOutline(): Outline {
         index: 2,
         role: "features",
         layout: "bento-cards" as const,
-        sectionLabel: "01 // CORE",
+        sectionLabel: "CORE",
         title: "为什么团队选择 Zod",
         keyPoints: ["零依赖", "自动推导类型", "友好错误路径"],
         sourceRefs: ["userNotes:why-zod", "readme:Features"],
@@ -53,7 +53,7 @@ function createValidOutline(): Outline {
         index: 3,
         role: "conclusion",
         layout: "takeaway-cta" as const,
-        sectionLabel: "02 // CTA",
+        sectionLabel: "CTA",
         title: "落地建议与实践清单",
         keyPoints: ["先从 API 边界接入", "搭配 CLI 校验环境变量"],
         sourceRefs: ["userNotes:summary", "repoMeta:htmlUrl"],
@@ -167,5 +167,22 @@ describe("OutlineSchema & DeckIRSchema", () => {
     expect(formatted).toContain("manual bullet or numbering");
     expect(formatted).toContain("slides.6.right.items");
     expect(formatted).toContain("visually balanced");
+  });
+
+  it("rejects mechanical prefixes like SYS //, 01 //, and leading-zero numbers in labels/tags", () => {
+    const broken = structuredClone(mockDeckJson);
+    broken.slides[0].tagline = "SYS // OPEN SOURCE";
+    broken.slides[1].sectionLabel = "01 // PROBLEM";
+    broken.slides[3].cards[0].tag = "02 CORE";
+
+    const parsed = DeckIRSchema.safeParse(broken);
+    expect(parsed.success).toBe(false);
+    if (parsed.success) return;
+
+    const formatted = formatZodError(parsed.error);
+    expect(formatted).toContain("slides.0.tagline");
+    expect(formatted).toContain("slides.1.sectionLabel");
+    expect(formatted).toContain("slides.3.cards.0.tag");
+    expect(formatted).toContain("mechanical prefixes");
   });
 });

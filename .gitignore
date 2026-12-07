@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node.js / TypeScript
+node_modules/
+pnpm-debug.log*
+npm-debug.log*
+*.tsbuildinfo
+
+# OS & Editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Secrets & Local Env
+.env.*
+!.env.example
+
+# AI Working Artifacts & Output
+.tmp/
+*.pptx

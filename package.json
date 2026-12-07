@@ -1,0 +1,44 @@
+{
+  "name": "md2ppt",
+  "version": "0.1.0",
+  "description": "将个人 Markdown 演讲大纲与 GitHub 开源仓库融合为科幻风原生可编辑 PPTX 的 CLI 工具",
+  "type": "module",
+  "bin": {
+    "md2ppt": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check src tests examples",
+    "format": "biome format --write src tests examples",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "commander": "^14.0.0",
+    "dotenv": "^16.4.7",
+    "openai": "^4.96.0",
+    "pptxgenjs": "^4.0.1",
+    "shiki": "^3.4.0",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/node": "^22.15.0",
+    "jszip": "^3.10.1",
+    "tsup": "^8.4.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}

@@ -1,7 +1,12 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type DeckIR, DeckIRSchema } from "../schema/index.js";
-import { getSciFiFonts, renderSciFiSlide } from "../theme/scifi/index.js";
+import {
+  SCIFI_MASTER_NAME,
+  getDeepSpaceBackgroundDataUri,
+  getSciFiFonts,
+  renderSciFiSlide,
+} from "../theme/scifi/index.js";
 import type { ImageFetcher } from "./image-fetcher.js";
 import { type PptxPresentation, createPptxPresentation } from "./pptx-types.js";
 
@@ -22,6 +27,12 @@ export async function buildPresentation(
   pptx.subject = validated.meta.subtitle;
   pptx.author = validated.meta.author ?? "md2ppt";
   pptx.company = "md2ppt";
+
+  // Register one shared deep-space nebula slide master so the background PNG is embedded once
+  pptx.defineSlideMaster({
+    title: SCIFI_MASTER_NAME,
+    background: { data: getDeepSpaceBackgroundDataUri() },
+  });
 
   const fonts = getSciFiFonts(validated.meta.language);
   const totalSlides = validated.slides.length;

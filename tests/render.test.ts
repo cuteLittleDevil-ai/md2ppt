@@ -102,12 +102,26 @@ describe("PPTX deterministic sci-fi renderer", () => {
       .sort();
     expect(notesFiles.length).toBe(8);
 
-    // Check slide 1 cover title & slide 5 Shiki code & slide 6 vector diagram & slide 8 CTA
+    // Check shared deep-space nebula master image is embedded once
+    const mediaFiles = Object.keys(zip.files).filter((name) => /^ppt\/media\/.+\.png$/.test(name));
+    expect(mediaFiles.length).toBe(1);
+
+    // Check slide 1 cover, slide 2 low-contrast section number, slide 3 **bold** highlight, slide 5 Shiki, slide 6 flow, slide 8 CTA
     const slide1Xml = (await zip.file("ppt/slides/slide1.xml")?.async("string")) ?? "";
     expect(slide1Xml).toContain("md2ppt：开源项目演讲引擎");
+    expect(slide1Xml).toContain("2DF0C8");
     expect(slide1Xml).not.toContain("// 16:9");
-    expect(slide1Xml).not.toContain('<a:alpha val="5000"/>');
-    expect(slide1Xml).not.toContain('<a:alpha val="6000"/>');
+
+    const slide2Xml = (await zip.file("ppt/slides/slide2.xml")?.async("string")) ?? "";
+    expect(slide2Xml).not.toContain("SYS //");
+    expect(slide2Xml).toContain("1A3D47");
+    expect(slide2Xml).toContain(">01<");
+    expect(slide2Xml).toContain(">2<");
+
+    const slide3Xml = (await zip.file("ppt/slides/slide3.xml")?.async("string")) ?? "";
+    // Inline **叙事主线** should render without literal ** markers
+    expect(slide3Xml).toContain("叙事主线");
+    expect(slide3Xml).not.toContain("**叙事主线**");
 
     const slide5Xml = (await zip.file("ppt/slides/slide5.xml")?.async("string")) ?? "";
     const slide5JoinedText = Array.from(slide5Xml.matchAll(/<a:t>([^<]*)<\/a:t>/g))
@@ -119,16 +133,11 @@ describe("PPTX deterministic sci-fi renderer", () => {
     expect(slide5Xml).toContain("9ECE6A");
     expect(slide5Xml).toContain("E0AF68");
 
-    const slide2Xml = (await zip.file("ppt/slides/slide2.xml")?.async("string")) ?? "";
-    expect(slide2Xml).not.toContain("SYS //");
-    expect(slide2Xml).not.toContain("02 / 08");
-    expect(slide2Xml).toContain("2 / 8");
-
     const slide6Xml = (await zip.file("ppt/slides/slide6.xml")?.async("string")) ?? "";
     expect(slide6Xml).not.toContain("VECTOR ARCHITECTURE");
     expect(slide6Xml).not.toContain("SYS //");
-    expect(slide6Xml).toContain("Outline Agent");
-    expect(slide6Xml).toContain("rightArrow");
+    expect(slide6Xml).toContain("Outline");
+    expect(slide6Xml).toContain("→");
 
     const slide8Xml = (await zip.file("ppt/slides/slide8.xml")?.async("string")) ?? "";
     expect(slide8Xml).toContain("chendon/md2ppt");
@@ -156,7 +165,7 @@ describe("PPTX deterministic sci-fi renderer", () => {
     const zip = await JSZip.loadAsync(buffer);
     const slide6Xml = (await zip.file("ppt/slides/slide6.xml")?.async("string")) ?? "";
     expect(warnings.length).toBeGreaterThan(0);
-    expect(slide6Xml).toContain("rightArrow");
-    expect(slide6Xml).toContain("Sci-Fi Render");
+    expect(slide6Xml).toContain("→");
+    expect(slide6Xml).toContain("Render");
   });
 });

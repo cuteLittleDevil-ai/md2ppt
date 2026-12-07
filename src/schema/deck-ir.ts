@@ -82,6 +82,14 @@ const StandardSubtitle = visualString({
   label: "Slide subtitle",
 });
 
+const SlideCallout = visualString({
+  maxChars: TEXT_BUDGETS.calloutMax,
+  maxVisual: TEXT_BUDGETS.calloutVisualMax,
+  forbidListPrefix: true,
+  forbidMechanicalPrefix: true,
+  label: "Bottom callout",
+});
+
 export const CoverMetricPillSchema = z.object({
   label: z.string().trim().min(1).max(16),
   value: visualString({
@@ -123,7 +131,11 @@ export const SectionSlideSchema = z.object({
   ...SlideCommonFields,
   layout: z.literal("section"),
   title: StandardSlideTitle,
-  sectionNumber: z.string().trim().max(4).optional(),
+  sectionNumber: z
+    .string()
+    .trim()
+    .regex(/^\d{2}$/, 'sectionNumber must be two digits, e.g. "01"')
+    .optional(),
   lead: visualString({
     maxChars: TEXT_BUDGETS.sectionLeadMax,
     maxVisual: TEXT_BUDGETS.sectionLeadVisualMax,
@@ -192,6 +204,7 @@ export const HeroMetricSlideSchema = z.object({
     .array(HeroMetricItemSchema)
     .min(TEXT_BUDGETS.heroMetricsMin)
     .max(TEXT_BUDGETS.heroMetricsMax),
+  callout: SlideCallout.optional(),
 });
 
 export const BentoCardSchema = z.object({
@@ -222,6 +235,7 @@ export const BentoCardsSlideSchema = z.object({
   title: StandardSlideTitle,
   subtitle: StandardSubtitle.optional(),
   cards: z.array(BentoCardSchema).min(TEXT_BUDGETS.bentoCardsMin).max(TEXT_BUDGETS.bentoCardsMax),
+  callout: SlideCallout.optional(),
 });
 
 const CodeSnippetSchema = z
@@ -260,6 +274,7 @@ export const CodeDemoSlideSchema = z.object({
     filename: z.string().trim().min(1).max(36).optional(),
     snippet: CodeSnippetSchema,
   }),
+  callout: SlideCallout.optional(),
 });
 
 export const DiagramFlowNodeSchema = z.object({
@@ -305,6 +320,7 @@ export const DiagramFocusSlideSchema = z.object({
     )
     .min(TEXT_BUDGETS.diagramTakeawaysMin)
     .max(TEXT_BUDGETS.diagramTakeawaysMax),
+  callout: SlideCallout.optional(),
 });
 
 export const CompareColumnSchema = z.object({
@@ -335,6 +351,7 @@ export const CompareSplitSlideSchema = z.object({
   subtitle: StandardSubtitle.optional(),
   left: CompareColumnSchema,
   right: CompareColumnSchema,
+  callout: SlideCallout.optional(),
 });
 
 export const TakeawayCtaSlideSchema = z.object({

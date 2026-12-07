@@ -174,6 +174,8 @@ describe("OutlineSchema & DeckIRSchema", () => {
     broken.slides[0].tagline = "SYS // OPEN SOURCE";
     broken.slides[1].sectionLabel = "01 // PROBLEM";
     broken.slides[3].cards[0].tag = "02 CORE";
+    broken.slides[2].callout =
+      "这是一句故意写得非常非常长用来测试超过三十六个视觉字预算上限的底部金句文案超限测试";
 
     const parsed = DeckIRSchema.safeParse(broken);
     expect(parsed.success).toBe(false);
@@ -183,6 +185,7 @@ describe("OutlineSchema & DeckIRSchema", () => {
     expect(formatted).toContain("slides.0.tagline");
     expect(formatted).toContain("slides.1.sectionLabel");
     expect(formatted).toContain("slides.3.cards.0.tag");
+    expect(formatted).toContain("slides.2.callout");
     expect(formatted).toContain("mechanical prefixes");
   });
 });

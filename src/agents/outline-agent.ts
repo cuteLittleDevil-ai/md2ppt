@@ -41,7 +41,11 @@ CORE NARRATIVE FUSION RULES:
    - "diagram-focus": System architecture / workflow diagram
    - "compare-split": Tradeoffs / before-vs-after / pros-vs-cons
    - "takeaway-cta": Practical conclusions + GitHub CTA card
-6. Typography hygiene: slide titles must fit cleanly on ONE line (<= ${TEXT_BUDGETS.slideTitleVisualMax} visual CJK chars) and NEVER end with a period ("。" or "."). NEVER use mechanical prefixes like "SYS //", "SECTION //", "01 //", "02 //", or leading-zero numbers ("01", "02") in sectionLabel or titles -- write clean topic labels such as "核心特性" or "Architecture". Never fabricate outdated dates -- use the provided date hint or omit it.
+6. Keynote minimalism & typography hygiene:
+   - Every slide title MUST be a concise, opinionated conclusion sentence (e.g. "无锁会话让 2 核 4G 撑住 10w+ 并发", NOT a dry noun label like "核心亮点"), fitting on ONE line (<= ${TEXT_BUDGETS.slideTitleVisualMax} visual CJK chars) and NEVER ending with a period ("。" or ".").
+   - Keep every slide focused on ONE core idea with generous whitespace (concise spoken bullets, never walls of text).
+   - NEVER use mechanical prefixes like "SYS //", "SECTION //", "01 //", "02 //", or leading-zero numbers in sectionLabel or titles. Only chapter divider ("section") slides may use low-contrast "01", "02" chapter numbering later in Composer.
+   - Never fabricate outdated dates -- use the provided date hint or omit it.
 
 STRICT OUTPUT SCHEMA & TEXT BUDGETS (return ONLY a single valid JSON object):
 {

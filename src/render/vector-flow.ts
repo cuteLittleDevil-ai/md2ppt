@@ -1,5 +1,5 @@
 import type { DiagramFocusSlide } from "../schema/index.js";
-import { drawSciFiCard } from "../theme/scifi/hud.js";
+import { drawHairline, fitFontSize, parseRichTextRuns } from "../theme/scifi/hud.js";
 import { SCIFI_COLORS, type SciFiFonts } from "../theme/scifi/tokens.js";
 import type { PptxSlide } from "./pptx-types.js";
 
@@ -13,23 +13,26 @@ export function resolveFallbackFlowNodes(slide: DiagramFocusSlide): FlowNode[] {
     return slide.diagram.flowNodes.slice(0, 5);
   }
 
-  // Synthesize 3 clean fallback nodes from takeaways so rendering never breaks
   const synthesized: FlowNode[] = slide.takeaways.slice(0, 3).map((item, idx) => ({
-    label: `Stage 0${idx + 1}`,
-    sublabel: item.slice(0, 26),
+    label: `阶段 ${idx + 1}`,
+    sublabel: item.slice(0, 24),
   }));
 
   while (synthesized.length < 3) {
     const step = synthesized.length + 1;
     synthesized.push({
-      label: `Node 0${step}`,
-      sublabel: slide.title.slice(0, 24),
+      label: `节点 ${step}`,
+      sublabel: slide.title.slice(0, 22),
     });
   }
 
   return synthesized;
 }
 
+/**
+ * Renders a Keynote-grade borderless horizontal step flow (thin top rules + crisp mint "→" arrows),
+ * inspired by clean minimalist slide typography.
+ */
 export function drawVectorFlowDiagram(
   slide: PptxSlide,
   nodes: FlowNode[],
@@ -38,70 +41,74 @@ export function drawVectorFlowDiagram(
 ): void {
   const count = Math.max(3, Math.min(5, nodes.length));
   const safeNodes = nodes.slice(0, count);
-  const padX = 0.36;
-  const arrowGap = count === 5 ? 0.36 : 0.48;
-  const innerW = bounds.w - padX * 2;
-  const nodeW = (innerW - arrowGap * (count - 1)) / count;
-  const nodeH = Math.min(2.15, bounds.h - 0.72);
-  const nodeY = bounds.y + (bounds.h - nodeH) / 2;
+  const arrowGap = count >= 5 ? 0.34 : 0.48;
+  const colW = (bounds.w - arrowGap * (count - 1)) / count;
+  const ruleY = bounds.y + 0.32;
 
   safeNodes.forEach((node, idx) => {
-    const nodeX = bounds.x + padX + idx * (nodeW + arrowGap);
-    const accent = idx % 2 === 0 ? SCIFI_COLORS.cyan : SCIFI_COLORS.purple;
+    const colX = bounds.x + idx * (colW + arrowGap);
+    const isFinal = idx === count - 1;
 
-    drawSciFiCard(slide, {
-      x: nodeX,
-      y: nodeY,
-      w: nodeW,
-      h: nodeH,
-      accentColor: accent,
-      fillColor: SCIFI_COLORS.surface,
-      borderColor: idx % 2 === 0 ? SCIFI_COLORS.borderCyan : SCIFI_COLORS.purple,
-      topAccent: true,
+    // Clean thin top horizontal rule (final step highlighted in mint cyan)
+    drawHairline(slide, {
+      x: colX,
+      y: ruleY,
+      w: colW,
+      color: isFinal ? SCIFI_COLORS.mint : SCIFI_COLORS.border,
+      h: isFinal ? 0.024 : 0.014,
     });
 
-    // Node label (clean, no 01/02 numeric badge)
+    // Stage title
+    const labelSize = fitFontSize(node.label, colW, count >= 5 ? 16 : 20, 13.5, 1);
     slide.addText(node.label, {
-      x: nodeX + 0.18,
-      y: node.sublabel ? nodeY + 0.34 : nodeY + 0.2,
-      w: nodeW - 0.36,
-      h: node.sublabel ? 0.62 : nodeH - 0.4,
+      x: colX,
+      y: ruleY + 0.24,
+      w: colW,
+      h: 0.5,
       fontFace: fonts.heading,
-      fontSize: count === 5 ? 14 : 15.5,
+      fontSize: labelSize,
       bold: true,
       color: SCIFI_COLORS.textPrimary,
       valign: "middle",
       margin: 0,
     });
 
+    // Stage description
     if (node.sublabel) {
-      slide.addText(node.sublabel, {
-        x: nodeX + 0.18,
-        y: nodeY + 1.04,
-        w: nodeW - 0.36,
-        h: nodeH - 1.2,
-        fontFace: fonts.body,
-        fontSize: count === 5 ? 10.5 : 11.5,
-        color: SCIFI_COLORS.textSecondary,
-        lineSpacingMultiple: 1.2,
-        valign: "top",
-        margin: 0,
-      });
+      const subSize = fitFontSize(node.sublabel, colW, count >= 5 ? 13 : 15, 11.5, 3);
+      slide.addText(
+        parseRichTextRuns(node.sublabel, {
+          fontFace: fonts.body,
+          fontSize: subSize,
+          baseColor: SCIFI_COLORS.textSecondary,
+          boldColor: SCIFI_COLORS.textPrimary,
+        }),
+        {
+          x: colX,
+          y: ruleY + 0.84,
+          w: colW,
+          h: Math.max(1.2, bounds.h - 1.3),
+          lineSpacingMultiple: 1.35,
+          valign: "top",
+          margin: 0,
+        },
+      );
     }
 
-    // Arrow connector to next node
+    // Crisp mint-cyan text arrow between stages
     if (idx < count - 1) {
-      const arrowX = nodeX + nodeW + 0.06;
-      const arrowW = arrowGap - 0.12;
-      const arrowH = 0.24;
-      const arrowY = nodeY + nodeH / 2 - arrowH / 2;
-      slide.addShape("rightArrow", {
-        x: arrowX,
-        y: arrowY,
-        w: arrowW,
-        h: arrowH,
-        fill: { color: SCIFI_COLORS.cyan, transparency: 15 },
-        line: { type: "none" },
+      slide.addText("→", {
+        x: colX + colW,
+        y: ruleY + 0.22,
+        w: arrowGap,
+        h: 0.5,
+        fontFace: fonts.mono,
+        fontSize: 18,
+        bold: true,
+        color: SCIFI_COLORS.mint,
+        align: "center",
+        valign: "middle",
+        margin: 0,
       });
     }
   });

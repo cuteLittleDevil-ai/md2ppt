@@ -95,12 +95,12 @@ describe("PPTX deterministic sci-fi renderer", () => {
     const slideFiles = Object.keys(zip.files)
       .filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name))
       .sort();
-    expect(slideFiles.length).toBe(8);
+    expect(slideFiles.length).toBe(9);
 
     const notesFiles = Object.keys(zip.files)
       .filter((name) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(name))
       .sort();
-    expect(notesFiles.length).toBe(8);
+    expect(notesFiles.length).toBe(9);
 
     // Check shared deep-space nebula master image is embedded once
     const mediaFiles = Object.keys(zip.files).filter((name) => /^ppt\/media\/.+\.png$/.test(name));
@@ -124,23 +124,27 @@ describe("PPTX deterministic sci-fi renderer", () => {
     expect(slide3Xml).not.toContain("**叙事主线**");
 
     const slide5Xml = (await zip.file("ppt/slides/slide5.xml")?.async("string")) ?? "";
-    const slide5JoinedText = Array.from(slide5Xml.matchAll(/<a:t>([^<]*)<\/a:t>/g))
-      .map((m) => m[1])
-      .join("");
-    expect(slide5JoinedText).toContain("md2ppt generate");
-    expect(slide5JoinedText).toContain("terminal // quickstart.sh");
-    // Verify Shiki produced distinct syntax colors in OOXML runs
-    expect(slide5Xml).toContain("9ECE6A");
-    expect(slide5Xml).toContain("E0AF68");
+    expect(slide5Xml).toContain("1A3D47");
+    expect(slide5Xml).toContain(">02<");
 
     const slide6Xml = (await zip.file("ppt/slides/slide6.xml")?.async("string")) ?? "";
-    expect(slide6Xml).not.toContain("VECTOR ARCHITECTURE");
-    expect(slide6Xml).not.toContain("SYS //");
-    expect(slide6Xml).toContain("Outline");
-    expect(slide6Xml).toContain("→");
+    const slide6JoinedText = Array.from(slide6Xml.matchAll(/<a:t>([^<]*)<\/a:t>/g))
+      .map((m) => m[1])
+      .join("");
+    expect(slide6JoinedText).toContain("md2ppt generate");
+    expect(slide6JoinedText).toContain("terminal // quickstart.sh");
+    // Verify Shiki produced distinct syntax colors in OOXML runs
+    expect(slide6Xml).toContain("9ECE6A");
+    expect(slide6Xml).toContain("E0AF68");
 
-    const slide8Xml = (await zip.file("ppt/slides/slide8.xml")?.async("string")) ?? "";
-    expect(slide8Xml).toContain("chendon/md2ppt");
+    const slide7Xml = (await zip.file("ppt/slides/slide7.xml")?.async("string")) ?? "";
+    expect(slide7Xml).not.toContain("VECTOR ARCHITECTURE");
+    expect(slide7Xml).not.toContain("SYS //");
+    expect(slide7Xml).toContain("Outline");
+    expect(slide7Xml).toContain("→");
+
+    const slide9Xml = (await zip.file("ppt/slides/slide9.xml")?.async("string")) ?? "";
+    expect(slide9Xml).toContain("chendon/md2ppt");
 
     const notes1Xml = (await zip.file("ppt/notesSlides/notesSlide1.xml")?.async("string")) ?? "";
     expect(notes1Xml).toContain("大家好，今天分享 md2ppt");
@@ -148,7 +152,7 @@ describe("PPTX deterministic sci-fi renderer", () => {
 
   it("falls back to vector flowchart when diagram imageUrl fails to download", async () => {
     const deckWithBrokenImage = structuredClone(mockDeck);
-    const diagramSlide = deckWithBrokenImage.slides[5];
+    const diagramSlide = deckWithBrokenImage.slides[6];
     if (diagramSlide && diagramSlide.layout === "diagram-focus") {
       diagramSlide.diagram.imageUrl = "https://example.com/missing-arch.png";
     }
@@ -163,9 +167,24 @@ describe("PPTX deterministic sci-fi renderer", () => {
     });
 
     const zip = await JSZip.loadAsync(buffer);
-    const slide6Xml = (await zip.file("ppt/slides/slide6.xml")?.async("string")) ?? "";
+    const slide7Xml = (await zip.file("ppt/slides/slide7.xml")?.async("string")) ?? "";
     expect(warnings.length).toBeGreaterThan(0);
-    expect(slide6Xml).toContain("→");
-    expect(slide6Xml).toContain("Render");
+    expect(slide7Xml).toContain("→");
+    expect(slide7Xml).toContain("Render");
+  });
+
+  it("auto-numbers section slides sequentially (01, 02) even when sectionNumber is omitted or misnumbered", async () => {
+    const deckWithMissingNumbers = structuredClone(mockDeck);
+    for (const s of deckWithMissingNumbers.slides) {
+      if (s.layout === "section") {
+        s.sectionNumber = undefined;
+      }
+    }
+    const buffer = await renderDeckToBuffer(deckWithMissingNumbers);
+    const zip = await JSZip.loadAsync(buffer);
+    const slide2Xml = (await zip.file("ppt/slides/slide2.xml")?.async("string")) ?? "";
+    const slide5Xml = (await zip.file("ppt/slides/slide5.xml")?.async("string")) ?? "";
+    expect(slide2Xml).toContain(">01<");
+    expect(slide5Xml).toContain(">02<");
   });
 });

@@ -32,7 +32,12 @@ CORE NARRATIVE FUSION RULES:
 2. NEVER copy the README table of contents verbatim. Extract ONLY facts, metrics (stars/forks/language/license), installation commands, code snippets, and architecture details from the repo that directly support the speaker's storyline.
 3. Produce ${slideRange} in ${langLabel}.
 4. Slide 1 MUST use layout "cover". The final slide MUST use layout "takeaway-cta".
-5. Every slide MUST use one of these 8 fixed layouts, and avoid repeating the exact same content layout on two consecutive slides:
+5. CHAPTER STRUCTURE & PACING (STRICTLY ENFORCED):
+   - Organize the presentation into clear logical chapters separated by "section" divider slides:
+     * 8-10 slides: MUST include 2-3 "section" divider slides (Chapter 01, 02, optionally 03).
+     * 11-15 slides: MUST include 3-4 "section" divider slides (Chapter 01, 02, 03, optionally 04).
+   - NEVER put only 1 "section" slide in an 8+ slide deck, NEVER put two "section" slides back-to-back, and NEVER place a "section" slide immediately before "takeaway-cta". Each chapter should contain 1-4 content slides.
+6. Every slide MUST use one of these 8 fixed layouts, and avoid repeating the exact same content layout on two consecutive slides:
    - "cover": Cover slide with repo metrics & speaker info
    - "section": Chapter divider slide
    - "hero-metric": Pain points / core thesis + 2-3 KPI metric cards

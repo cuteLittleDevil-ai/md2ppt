@@ -105,6 +105,14 @@
     },
     {
       "id": "slide-05",
+      "layout": "section",
+      "sectionNumber": "02",
+      "title": "快速上手与架构原理",
+      "lead": "一条命令串联四阶段流水线，中间产物随时可查可改。",
+      "speakerNotes": "进入第二部分：我们直接看命令行怎么跑，以及底层四阶段确定性流水线是如何隔离不确定性的。"
+    },
+    {
+      "id": "slide-06",
       "layout": "code-demo",
       "title": "一条命令完成融合与渲染",
       "subtitle": "既能一键直出，也能先调大纲再出片",
@@ -131,7 +139,7 @@
       "speakerNotes": "右侧代码是原生可编辑的彩色文本，大家拿到 PPTX 后可以直接选中复制或删改命令，不再是模糊截图。"
     },
     {
-      "id": "slide-06",
+      "id": "slide-07",
       "layout": "diagram-focus",
       "title": "四阶段流水线隔离不确定性",
       "subtitle": "结构化中间层 DeckIR 把模型输出与渲染完全解耦",
@@ -151,7 +159,7 @@
       "speakerNotes": "这是整套系统的核心架构。即使没有外部配图或处于离线环境，diagram-focus 版式也会自动画出清爽的横向箭头流程。"
     },
     {
-      "id": "slide-07",
+      "id": "slide-08",
       "layout": "compare-split",
       "title": "确定性引擎与自由生成的本质差异",
       "subtitle": "用克制的版式约束换取稳定可交付的演示品质",
@@ -179,7 +187,7 @@
       "speakerNotes": "对比来看，左侧自由生成看似灵活但返工极高，右侧确定性管线把时间和精力真正留给演讲内容本身。"
     },
     {
-      "id": "slide-08",
+      "id": "slide-09",
       "layout": "takeaway-cta",
       "title": "从一个真实开源项目开始试跑",
       "conclusions": [

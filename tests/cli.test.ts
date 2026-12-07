@@ -119,11 +119,11 @@ describe("md2ppt CLI", () => {
 
     expect(existsSync(outFile)).toBe(true);
     expect(logs.some((l) => l.includes("offline mode"))).toBe(true);
-    expect(logs.some((l) => l.includes("Generated 8 slides"))).toBe(true);
+    expect(logs.some((l) => l.includes("Generated 9 slides"))).toBe(true);
 
     const zip = await JSZip.loadAsync(readFileSync(outFile));
     const slideFiles = Object.keys(zip.files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f));
-    expect(slideFiles).toHaveLength(8);
+    expect(slideFiles).toHaveLength(9);
   });
 
   it("runs generate --keep-ir end-to-end and saves outline.json, deck.json, and .pptx", async () => {

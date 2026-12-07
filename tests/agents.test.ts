@@ -175,7 +175,7 @@ describe("Outline Agent", () => {
 describe("Composer Agent", () => {
   it("recovers from over-budget DeckIR via retry and preserves speakerNotes on every slide", async () => {
     const overBudgetDeck = structuredClone(mockDeckJson);
-    overBudgetDeck.slides[4].code.snippet = Array.from({ length: 18 }, (_, i) => `echo ${i}`).join(
+    overBudgetDeck.slides[5].code.snippet = Array.from({ length: 18 }, (_, i) => `echo ${i}`).join(
       "\n",
     );
 
@@ -187,11 +187,11 @@ describe("Composer Agent", () => {
     const { deck, attempts } = await composeDeck(mock, validOutline, sampleSourceContext);
 
     expect(attempts).toBe(2);
-    expect(deck.slides).toHaveLength(8);
+    expect(deck.slides).toHaveLength(9);
     expect(deck.slides.every((s) => s.speakerNotes.length >= 10)).toBe(true);
 
     const secondCall = mock.receivedMessages[1] ?? [];
-    expect(secondCall[secondCall.length - 1]?.content).toContain("slides.4.code.snippet");
+    expect(secondCall[secondCall.length - 1]?.content).toContain("slides.5.code.snippet");
   });
 
   it("normalizes accidental /chat/completions suffix in OPENAI_BASE_URL", () => {

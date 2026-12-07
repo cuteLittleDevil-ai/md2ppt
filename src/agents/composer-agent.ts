@@ -33,7 +33,8 @@ COMPOSITION & KEYNOTE MINIMALIST CONSTRAINTS (ENFORCED BY SCHEMA):
    - Use inline **keyword** emphasis sparingly (1 key phrase per short body sentence) -- the renderer highlights **...** in pure white bold against calm soft-gray prose.
    - Add a crisp optional "callout" (<= ${TEXT_BUDGETS.calloutVisualMax} visual chars) on key content slides summarizing the one actionable rule or takeaway (rendered with a mint-cyan left bar at bottom).
    - NEVER put manual list prefixes ("- ", "• ", "1. ", "01 ", "02 ") inside bullet items, conclusions, takeaways, or compare items.
-   - NEVER use mechanical prefixes like "SYS //", "SECTION //", "01 //", "02 //" in sectionLabel, tagline, tag, or titles. Only "section" divider slides should include optional 2-digit "sectionNumber" ("01", "02", ...) rendered as low-contrast dark-teal backdrop numerals.
+   - NEVER use mechanical prefixes like "SYS //", "SECTION //", "01 //", "02 //" in sectionLabel, tagline, tag, or titles.
+   - Preserve EVERY "section" divider slide from the approved Outline and assign strictly sequential 2-digit "sectionNumber" values ("01", "02", "03", ...) in order of appearance.
    - Keep sibling cards and compare columns visually balanced in length; in "compare-split", left/right item count difference must be <= 1.
    - Preserve natural technical casing (e.g. "10w+", "go-jt808", "TypeScript").
 4. PER-LAYOUT VISUAL BUDGETS:

@@ -5,7 +5,7 @@
 NOTES   ?= examples/go-jt808-introduction.md
 REPO    ?= https://github.com/cuteLittleDevil/go-jt808
 AUTHOR  ?= 陈懂
-SLIDES  ?= 10
+SLIDES  ?= 12
 OUT     ?=
 OUTLINE ?=
 DECK    ?=

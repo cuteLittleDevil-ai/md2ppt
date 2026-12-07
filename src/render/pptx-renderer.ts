@@ -36,15 +36,24 @@ export async function buildPresentation(
 
   const fonts = getSciFiFonts(validated.meta.language);
   const totalSlides = validated.slides.length;
+  let sectionOrdinal = 0;
 
   for (let i = 0; i < totalSlides; i += 1) {
     const slideData = validated.slides[i];
     if (!slideData) continue;
+
+    let sectionNumber: string | undefined;
+    if (slideData.layout === "section") {
+      sectionOrdinal += 1;
+      sectionNumber = String(sectionOrdinal).padStart(2, "0");
+    }
+
     await renderSciFiSlide(pptx, slideData, {
       meta: validated.meta,
       fonts,
       slideIndex: i,
       totalSlides,
+      sectionNumber,
       fetchImage: options?.fetchImage,
       onWarning: options?.onWarning,
     });

@@ -31,6 +31,7 @@ export interface SlideRenderContext {
   fonts: SciFiFonts;
   slideIndex: number;
   totalSlides: number;
+  sectionNumber?: string;
   fetchImage?: ImageFetcher;
   onWarning?: (message: string) => void;
 }
@@ -142,8 +143,10 @@ function renderSectionSlide(slide: PptxSlide, data: SectionSlide, ctx: SlideRend
   const contentW = SCIFI_CANVAS.contentWidth;
 
   // Floating directly on the deep-space nebula canvas (zero card box!)
-  if (data.sectionNumber) {
-    slide.addText(data.sectionNumber, {
+  // Always prefer sequential auto-numbering from renderer context so 01 / 02 / 03 never skip or miss
+  const chapterNumber = ctx.sectionNumber ?? data.sectionNumber;
+  if (chapterNumber) {
+    slide.addText(chapterNumber, {
       x,
       y: 1.75,
       w: 3.4,
@@ -157,7 +160,7 @@ function renderSectionSlide(slide: PptxSlide, data: SectionSlide, ctx: SlideRend
     });
   }
 
-  const titleY = data.sectionNumber ? 3.55 : 2.75;
+  const titleY = chapterNumber ? 3.55 : 2.75;
   const titleSize = fitFontSize(data.title, contentW, 44, 30, 1);
   slide.addText(data.title, {
     x,

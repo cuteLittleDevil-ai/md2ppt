@@ -101,7 +101,7 @@ describe("OutlineSchema & DeckIRSchema", () => {
     broken.slides[0].title = "这是一个故意超过二十八个字符长度限制的超级长主标题文本测试案例";
     broken.slides[3].cards[0].body =
       "这段卡片正文故意写得非常非常长，用来测试超过六十个字符硬性预算限制时是否会精准报错并返回完整的字段路径信息，从而帮助大模型在自动纠错重试阶段精准压缩文本。";
-    broken.slides[4].code.snippet = Array.from(
+    broken.slides[5].code.snippet = Array.from(
       { length: 16 },
       (_, i) => `const x${i} = ${i};`,
     ).join("\n");
@@ -113,7 +113,7 @@ describe("OutlineSchema & DeckIRSchema", () => {
     const formatted = formatZodError(parsed.error);
     expect(formatted).toContain("slides.0.title");
     expect(formatted).toContain("slides.3.cards.0.body");
-    expect(formatted).toContain("slides.4.code.snippet");
+    expect(formatted).toContain("slides.5.code.snippet");
   });
 
   it("rejects invalid layout name in DeckIR", () => {
@@ -131,7 +131,7 @@ describe("OutlineSchema & DeckIRSchema", () => {
   it("rejects bento-cards with fewer than 3 cards and diagram-focus missing both image and flowNodes", () => {
     const broken = structuredClone(mockDeckJson);
     broken.slides[3].cards = broken.slides[3].cards.slice(0, 2);
-    broken.slides[5].diagram = {};
+    broken.slides[6].diagram = {};
 
     const parsed = DeckIRSchema.safeParse(broken);
     expect(parsed.success).toBe(false);
@@ -139,7 +139,7 @@ describe("OutlineSchema & DeckIRSchema", () => {
 
     const formatted = formatZodError(parsed.error);
     expect(formatted).toContain("slides.3.cards");
-    expect(formatted).toContain("slides.5.diagram");
+    expect(formatted).toContain("slides.6.diagram");
   });
 
   it("detects DeckIR vs Outline automatically via detectAndParseDocument", () => {
@@ -153,8 +153,8 @@ describe("OutlineSchema & DeckIRSchema", () => {
   it("enforces per-slide typography hygiene: no trailing periods, no manual bullet prefixes, balanced compare columns", () => {
     const broken = structuredClone(mockDeckJson);
     broken.slides[0].title = "标题结尾不能带句号。";
-    broken.slides[6].left.items[0] = "1. 不要手动加编号前缀";
-    broken.slides[6].right.items = ["只留一条导致左右严重失衡"];
+    broken.slides[7].left.items[0] = "1. 不要手动加编号前缀";
+    broken.slides[7].right.items = ["只留一条导致左右严重失衡"];
 
     const parsed = DeckIRSchema.safeParse(broken);
     expect(parsed.success).toBe(false);
@@ -163,9 +163,9 @@ describe("OutlineSchema & DeckIRSchema", () => {
     const formatted = formatZodError(parsed.error);
     expect(formatted).toContain("slides.0.title");
     expect(formatted).toContain("trailing period");
-    expect(formatted).toContain("slides.6.left.items.0");
+    expect(formatted).toContain("slides.7.left.items.0");
     expect(formatted).toContain("manual bullet or numbering");
-    expect(formatted).toContain("slides.6.right.items");
+    expect(formatted).toContain("slides.7.right.items");
     expect(formatted).toContain("visually balanced");
   });
 
@@ -187,5 +187,41 @@ describe("OutlineSchema & DeckIRSchema", () => {
     expect(formatted).toContain("slides.3.cards.0.tag");
     expect(formatted).toContain("slides.2.callout");
     expect(formatted).toContain("mechanical prefixes");
+  });
+
+  it("requires at least 2 section dividers on 8+ slide Outlines and forbids consecutive sections", () => {
+    const base = createValidOutline();
+    const coverSlide = base.slides[0];
+    const ctaSlide = base.slides[2];
+    if (!coverSlide || !ctaSlide) throw new Error("expected fixture slides");
+
+    const eightSlideSingleSection = {
+      ...base,
+      slides: [
+        coverSlide,
+        {
+          index: 2,
+          role: "section",
+          layout: "section" as const,
+          title: "唯一章节",
+          keyPoints: ["背景"],
+          sourceRefs: ["userNotes:intro"],
+        },
+        ...Array.from({ length: 5 }, (_, idx) => ({
+          index: idx + 3,
+          role: "features",
+          layout: "bento-cards" as const,
+          title: `正文页 ${idx + 1}`,
+          keyPoints: ["要点"],
+          sourceRefs: ["readme:Features"],
+        })),
+        { ...ctaSlide, index: 8 },
+      ],
+    };
+
+    const parsed = OutlineSchema.safeParse(eightSlideSingleSection);
+    expect(parsed.success).toBe(false);
+    if (parsed.success) return;
+    expect(formatZodError(parsed.error)).toContain('at least 2 "section"');
   });
 });

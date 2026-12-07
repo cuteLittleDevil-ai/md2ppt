@@ -69,6 +69,38 @@ export const OutlineSchema = z
         message: 'Last slide must use the "takeaway-cta" layout',
       });
     }
+
+    const sectionIndices: number[] = [];
+    data.slides.forEach((slide, idx) => {
+      if (slide.layout === "section") {
+        sectionIndices.push(idx);
+        const prev = data.slides[idx - 1];
+        if (prev && prev.layout === "section") {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["slides", idx, "layout"],
+            message:
+              'Cannot place two "section" divider slides back-to-back without content slides between them',
+          });
+        }
+        if (idx === lastIdx - 1) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["slides", idx, "layout"],
+            message:
+              'A "section" divider slide must be followed by at least one content slide before "takeaway-cta"',
+          });
+        }
+      }
+    });
+
+    if (data.slides.length >= 8 && sectionIndices.length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["slides"],
+        message: `Decks with ${data.slides.length} slides must include at least 2 "section" chapter divider slides (01, 02, ...) for clear chapter pacing (got ${sectionIndices.length})`,
+      });
+    }
   });
 
 export type RepoSummary = z.infer<typeof RepoSummarySchema>;

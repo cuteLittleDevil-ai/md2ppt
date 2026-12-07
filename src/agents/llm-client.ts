@@ -35,9 +35,16 @@ export interface OpenAIClientConfig {
   temperature?: number;
 }
 
+export function normalizeOpenAIBaseUrl(rawBaseUrl?: string): string | undefined {
+  const trimmed = (rawBaseUrl ?? "").trim();
+  if (!trimmed) return undefined;
+  return trimmed.replace(/\/chat\/completions\/?$/i, "").replace(/\/+$/, "");
+}
+
 export class OpenAICompatibleClient implements LLMClient {
   private readonly client: OpenAI;
   private readonly model: string;
+  private readonly baseURL?: string;
   private readonly temperature: number;
 
   constructor(config?: OpenAIClientConfig) {
@@ -48,13 +55,13 @@ export class OpenAICompatibleClient implements LLMClient {
       );
     }
 
-    const baseURL = (config?.baseURL ?? process.env.OPENAI_BASE_URL ?? "").trim() || undefined;
+    this.baseURL = normalizeOpenAIBaseUrl(config?.baseURL ?? process.env.OPENAI_BASE_URL);
     this.model = (config?.model ?? process.env.OPENAI_MODEL ?? "").trim() || "gpt-4o-mini";
     this.temperature = config?.temperature ?? 0.3;
 
     this.client = new OpenAI({
       apiKey,
-      baseURL,
+      baseURL: this.baseURL,
     });
   }
 
@@ -78,7 +85,9 @@ export class OpenAICompatibleClient implements LLMClient {
         });
         return retryResponse.choices[0]?.message?.content ?? "";
       }
-      throw error;
+      throw new Error(
+        `LLM request failed (model="${this.model}", baseURL="${this.baseURL ?? "https://api.openai.com/v1"}"): ${msg}`,
+      );
     }
   }
 }

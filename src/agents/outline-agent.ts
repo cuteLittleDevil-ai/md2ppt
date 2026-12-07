@@ -32,7 +32,7 @@ CORE NARRATIVE FUSION RULES:
 2. NEVER copy the README table of contents verbatim. Extract ONLY facts, metrics (stars/forks/language/license), installation commands, code snippets, and architecture details from the repo that directly support the speaker's storyline.
 3. Produce ${slideRange} in ${langLabel}.
 4. Slide 1 MUST use layout "cover". The final slide MUST use layout "takeaway-cta".
-5. Every slide MUST use one of these 8 fixed layouts:
+5. Every slide MUST use one of these 8 fixed layouts, and avoid repeating the exact same content layout on two consecutive slides:
    - "cover": Cover slide with repo metrics & speaker info
    - "section": Chapter divider slide
    - "hero-metric": Pain points / core thesis + 2-3 KPI metric cards
@@ -41,6 +41,7 @@ CORE NARRATIVE FUSION RULES:
    - "diagram-focus": System architecture / workflow diagram
    - "compare-split": Tradeoffs / before-vs-after / pros-vs-cons
    - "takeaway-cta": Practical conclusions + GitHub CTA card
+6. Typography hygiene: slide titles must fit cleanly on ONE line (<= ${TEXT_BUDGETS.slideTitleVisualMax} visual CJK chars) and NEVER end with a period ("。" or "."). Never fabricate outdated dates -- use the provided date hint or omit it.
 
 STRICT OUTPUT SCHEMA & TEXT BUDGETS (return ONLY a single valid JSON object):
 {
@@ -77,7 +78,9 @@ STRICT OUTPUT SCHEMA & TEXT BUDGETS (return ONLY a single valid JSON object):
 
 function buildOutlineUserPrompt(context: SourceContext, options?: OutlineAgentOptions): string {
   const authorHint = options?.author ?? context.userNotes.frontmatter.author;
-  const dateHint = options?.date ?? context.userNotes.frontmatter.date;
+  const now = new Date();
+  const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const dateHint = options?.date ?? context.userNotes.frontmatter.date ?? currentYearMonth;
 
   const imagesSummary =
     context.readme.images.length > 0

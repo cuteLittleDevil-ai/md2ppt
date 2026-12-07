@@ -7,6 +7,7 @@ import {
   type LLMMessage,
   composeDeck,
   generateOutline,
+  normalizeOpenAIBaseUrl,
 } from "../src/agents/index.js";
 import type { Outline, SourceContext } from "../src/schema/index.js";
 
@@ -191,5 +192,15 @@ describe("Composer Agent", () => {
 
     const secondCall = mock.receivedMessages[1] ?? [];
     expect(secondCall[secondCall.length - 1]?.content).toContain("slides.4.code.snippet");
+  });
+
+  it("normalizes accidental /chat/completions suffix in OPENAI_BASE_URL", () => {
+    expect(normalizeOpenAIBaseUrl("https://api.deepseek.com/chat/completions")).toBe(
+      "https://api.deepseek.com",
+    );
+    expect(normalizeOpenAIBaseUrl("https://api.openai.com/v1/chat/completions/")).toBe(
+      "https://api.openai.com/v1",
+    );
+    expect(normalizeOpenAIBaseUrl("https://api.deepseek.com/")).toBe("https://api.deepseek.com");
   });
 });

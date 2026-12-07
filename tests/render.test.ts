@@ -105,6 +105,9 @@ describe("PPTX deterministic sci-fi renderer", () => {
     // Check slide 1 cover title & slide 5 Shiki code & slide 6 vector diagram & slide 8 CTA
     const slide1Xml = (await zip.file("ppt/slides/slide1.xml")?.async("string")) ?? "";
     expect(slide1Xml).toContain("md2ppt：开源项目演讲引擎");
+    expect(slide1Xml).not.toContain("// 16:9");
+    expect(slide1Xml).not.toContain('<a:alpha val="5000"/>');
+    expect(slide1Xml).not.toContain('<a:alpha val="6000"/>');
 
     const slide5Xml = (await zip.file("ppt/slides/slide5.xml")?.async("string")) ?? "";
     const slide5JoinedText = Array.from(slide5Xml.matchAll(/<a:t>([^<]*)<\/a:t>/g))

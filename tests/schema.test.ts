@@ -149,4 +149,23 @@ describe("OutlineSchema & DeckIRSchema", () => {
     const outlineDoc = detectAndParseDocument(createValidOutline());
     expect(outlineDoc.type).toBe("outline");
   });
+
+  it("enforces per-slide typography hygiene: no trailing periods, no manual bullet prefixes, balanced compare columns", () => {
+    const broken = structuredClone(mockDeckJson);
+    broken.slides[0].title = "标题结尾不能带句号。";
+    broken.slides[6].left.items[0] = "1. 不要手动加编号前缀";
+    broken.slides[6].right.items = ["只留一条导致左右严重失衡"];
+
+    const parsed = DeckIRSchema.safeParse(broken);
+    expect(parsed.success).toBe(false);
+    if (parsed.success) return;
+
+    const formatted = formatZodError(parsed.error);
+    expect(formatted).toContain("slides.0.title");
+    expect(formatted).toContain("trailing period");
+    expect(formatted).toContain("slides.6.left.items.0");
+    expect(formatted).toContain("manual bullet or numbering");
+    expect(formatted).toContain("slides.6.right.items");
+    expect(formatted).toContain("visually balanced");
+  });
 });

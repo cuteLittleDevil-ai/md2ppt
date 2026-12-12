@@ -7,6 +7,11 @@ REPO    ?= https://github.com/cuteLittleDevil/go-jt808
 AUTHOR  ?= 陈懂
 SLIDES  ?= 12
 OUT     ?=
+PPTX    ?=
+IMG     ?=
+GAP     ?= 28
+PADDING ?= 32
+WIDTH   ?= 1600
 OUTLINE ?=
 DECK    ?=
 README  ?=
@@ -16,7 +21,7 @@ OUT_FLAG    := $(if $(OUT),-o "$(OUT)",)
 OUTLINE_FLAG := $(if $(OUTLINE),-o "$(OUTLINE)",)
 CLI         := ./node_modules/.bin/tsx src/index.ts
 
-.PHONY: help setup mock generate outline render-outline render-deck open check build clean
+.PHONY: help setup mock generate outline render-outline render-deck open long-image check build clean
 
 help: ## 显示可用命令与默认参数
 	@echo "md2ppt 常用命令（每次运行自动输出到 .tmp/v<版本>-<时间戳>/ 新子目录）："
@@ -94,6 +99,18 @@ open: ## 用 macOS 默认应用打开最新生成（或指定 OUT=）的 PPTX
 	fi; \
 	echo "Opening: $$TARGET"; \
 	open "$$TARGET"
+
+# ./scripts/pptx-to-long-image.sh .tmp/v0.1.0-20261209-213250/Strata.pptx --keep-pdf
+long-image: ## 将最新（或指定 PPTX=）PPTX 转为竖向高清长图（macOS Keynote + Swift，零额外依赖）
+	@TARGET="$(or $(PPTX),$(OUT))"; \
+	if [ -z "$$TARGET" ]; then \
+		TARGET=$$(ls -t .tmp/v[0-9]*/*.pptx .tmp/*.pptx 2>/dev/null | head -n 1); \
+	fi; \
+	if [ -z "$$TARGET" ]; then \
+		echo "未找到可转换的 .pptx，请先运行 make generate / make mock 或传入 PPTX=<路径>"; exit 1; \
+	fi; \
+	echo "Using pptx: $$TARGET"; \
+	./scripts/pptx-to-long-image.sh "$$TARGET" $(if $(IMG),"$(IMG)",) --gap "$(GAP)" --padding "$(PADDING)" --width "$(WIDTH)"
 
 check: ## 运行全量类型检查、Biome 规范检查与单元测试
 	npm run typecheck
